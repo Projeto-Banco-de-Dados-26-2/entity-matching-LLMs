@@ -1,0 +1,23 @@
+# Esquema de variações de serialização, prompting e formato de saída (implementado em M3 e avaliado em M4/M5)
+
+serialization_modes:
+  - concat      # Valores concatenados por espaço sem nomes de atributos (artigo base)
+  - key_value   # Pares estruturados atributo: valor com marcador explícito [AUSENTE]
+
+zero_shot_variants:
+  - domain_simple_force
+  - domain_complex_force
+  - domain_complex_free
+  - general_simple_force
+  - general_complex_force
+  - general_complex_free
+
+few_shot:
+  num_examples: 6  # 3 positivos + 3 negativos
+  selection_strategies:
+    - random
+    - related_generalized_jaccard
+
+output_modes:
+  - parse_yes        # Extração simples da substring "yes" (artigo base)
+  - json_structured  # Objeto JSON validado com match, confidence, key_differences e reason

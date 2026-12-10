@@ -1,0 +1,37 @@
+# Configuração dos cenários controlados do Febrl (implementado no Milestone M1)
+seed: 42
+
+schema:
+  included_attributes:
+    - given_name
+    - surname
+    - street_number
+    - address_1
+    - address_2
+    - suburb
+    - postcode
+    - state
+    - date_of_birth
+  excluded_attributes:
+    - soc_sec_id  # Removido intencionalmente para evitar match trivial por chave única
+
+split_policy:
+  entity_disjoint: true  # Garantir 0% de vazamento de rec_id entre train/val/test
+  test_size_pairs: 1250
+  test_positive_target: 250
+
+scenarios:
+  S1_low_noise:
+    description: "Baixo ruído: 1-2 erros leves por registro duplicado; negativos aleatórios pós-blocagem."
+    train_pairs: 2000
+    val_pairs: 500
+    test_pairs: 1250
+  S2_high_noise:
+    description: "Alto ruído e ausências: erros fonéticos/OCR, inversões de campos e 20%-40% de valores ausentes."
+    train_pairs: 2000
+    val_pairs: 500
+    test_pairs: 1250
+  S3_hard_negatives_ood:
+    description: "Casos difíceis (hard negatives como familiares no mesmo endereço e homônimos) + duplicatas inéditas (OOD)."
+    test_only: true
+    test_pairs: 1250

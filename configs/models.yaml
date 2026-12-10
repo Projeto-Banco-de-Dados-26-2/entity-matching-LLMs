@@ -1,0 +1,31 @@
+# Perfis de modelos por paradigma e porte (checkpoints finais travados após o piloto do Milestone M3)
+
+deterministic:
+  temperature: 0.0
+  seed: 42
+
+baselines:
+  traditional:
+    library: "recordlinkage"
+    classifiers: ["logistic_regression", "random_forest"]
+  plm:
+    profile: "plm_lightweight"
+    checkpoint: "TBD_IN_M4"  # ex.: roberta-base
+
+open_models:
+  compact_tier:
+    description: "Modelo aberto instrucional compacto (~3B-4B, 4-bit)"
+    hf_checkpoint: "TBD_AFTER_M3_PILOT"
+    ollama_tag: "TBD_AFTER_M3_PILOT"
+    quantization: "4bit"
+  intermediate_tier:
+    description: "Modelo aberto instrucional intermediário (~7B-8B, 4-bit)"
+    hf_checkpoint: "TBD_AFTER_M3_PILOT"
+    ollama_tag: "TBD_AFTER_M3_PILOT"
+    quantization: "4bit"
+  qlora_finetuned:
+    base_tier: "compact_tier"
+    lora_r: 16
+    lora_alpha: 32
+    max_epochs: 10
+    quantization: "4bit"

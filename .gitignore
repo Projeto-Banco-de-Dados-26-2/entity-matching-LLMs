@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter / Colab / Kaggle
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Model weights, adapters & HF caches (NEVER commit binary model files)
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.gguf
+*.onnx
+models_cache/
+adapters/
+outputs/
+wandb/
+huggingface_cache/
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+.env
