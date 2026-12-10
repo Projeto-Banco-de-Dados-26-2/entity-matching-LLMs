@@ -1,37 +1,59 @@
-# Configuração dos cenários controlados do Febrl (implementado no Milestone M1)
+# Configuração dos dois blocos de dados: Público Clássico vs. Sintético Controlado (Padrão BR)
 seed: 42
 
-schema:
-  included_attributes:
-    - given_name
-    - surname
-    - street_number
-    - address_1
-    - address_2
-    - suburb
-    - postcode
-    - state
-    - date_of_birth
-  excluded_attributes:
-    - soc_sec_id  # Removido intencionalmente para evitar match trivial por chave única
+blocking_protocol:
+  shared_upstream_blocking: true   # Blocagem executada UMA vez a montante; todos os matchers recebem o mesmo pool de pares
+  report_blocking_metrics: true    # Reportar Reduction Ratio (RR) e Pair Completeness (PC) separadamente
+  library: "recordlinkage"
 
 split_policy:
-  entity_disjoint: true  # Garantir 0% de vazamento de rec_id entre train/val/test
+  entity_disjoint: true            # Garantir 0% de vazamento de entidade entre train/val/test
   test_size_pairs: 1250
   test_positive_target: 250
 
-scenarios:
-  S1_low_noise:
-    description: "Baixo ruído: 1-2 erros leves por registro duplicado; negativos aleatórios pós-blocagem."
-    train_pairs: 2000
-    val_pairs: 500
-    test_pairs: 1250
-  S2_high_noise:
-    description: "Alto ruído e ausências: erros fonéticos/OCR, inversões de campos e 20%-40% de valores ausentes."
-    train_pairs: 2000
-    val_pairs: 500
-    test_pairs: 1250
-  S3_hard_negatives_ood:
-    description: "Casos difíceis (hard negatives como familiares no mesmo endereço e homônimos) + duplicatas inéditas (OOD)."
-    test_only: true
-    test_pairs: 1250
+public_block:
+  febrl4_public:
+    source: "recordlinkage.datasets.load_febrl4"
+    domain: "people_en"
+    excluded_attributes: ["soc_sec_id"]
+    uses_shared_blocking: true
+    description: "Base pública clássica de pessoas (inglês); isola público conhecido vs. sintético inédito no mesmo domínio."
+  wdc_products_public:
+    source: "wdc_products_small_80pct_corner"
+    domain: "ecommerce_en"
+    included_attributes: ["brand", "title", "currency", "price"]
+    uses_official_pairs: true
+    description: "Benchmark clássico de e-commerce da disciplina/artigo base (ponte com a literatura e domínio textual)."
+
+synthetic_block_br:
+  locale: "pt_BR"
+  generator_architecture: "modular_domain_plugin"  # Preparado para futura extensão cross-domain (ex.: produtos BR)
+  schema:
+    included_attributes:
+      - nome
+      - sobrenome
+      - logradouro
+      - numero
+      - bairro
+      - cidade
+      - cep
+      - uf
+      - data_nascimento
+    excluded_attributes:
+      - cpf
+      - soc_sec_id  # Removidos intencionalmente para evitar match trivial por chave única
+  scenarios:
+    S1_low_noise_br:
+      description: "Baixo ruído PT-BR: 1-2 erros leves por duplicata; negativos aleatórios pós-blocagem compartilhada."
+      train_pairs: 2000
+      val_pairs: 500
+      test_pairs: 1250
+    S2_high_noise_br:
+      description: "Alto ruído PT-BR: OCR/fonético, abreviações (R./Av./Tv.), apelidos/iniciais, inversões, troca dia/mês e 20%-40% de ausências."
+      train_pairs: 2000
+      val_pairs: 500
+      test_pairs: 1250
+    S3_hard_negatives_ood_br:
+      description: "Casos difíceis PT-BR (familiares no mesmo CEP/endereço; homônimos) + duplicatas inéditas (teste OOD sem retreino)."
+      test_only: true
+      test_pairs: 1250

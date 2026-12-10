@@ -7,10 +7,11 @@ deterministic:
 baselines:
   traditional:
     library: "recordlinkage"
+    consumes_shared_blocking_splits: true  # Recebe exatamente os mesmos pares candidatos dos demais paradigmas
     classifiers: ["logistic_regression", "random_forest"]
   plm:
     profile: "plm_lightweight"
-    checkpoint: "TBD_IN_M4"  # ex.: roberta-base
+    checkpoint: "TBD_IN_M4"  # ex.: RoBERTa / BERT PT-BR (multilíngue ou específico por idioma)
 
 open_models:
   compact_tier:
